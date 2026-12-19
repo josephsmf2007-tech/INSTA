@@ -1,0 +1,59 @@
+/* VistaBox — Adaptación 16:9 para TV Box */
+:root {
+  --tv-bg: #0A0D12;
+  --tv-accent: #F97316;
+}
+
+html, body {
+  background-color: var(--tv-bg) !important;
+  color: #F3F4F6 !important;
+  overflow-x: hidden !important;
+}
+
+/* Ocultar sugerencias y pie de página en modo TV */
+footer,
+[aria-label="Sugerencias para ti"],
+[role="banner"] {
+  display: none !important;
+}
+
+/* Videos centrados y amplios para ver a 3 metros */
+video {
+  max-height: 92vh !important;
+  width: auto !important;
+  margin: 0 auto !important;
+  border-radius: 10px !important;
+  background: #000000 !important;
+}
+
+/* Foco nítido para control remoto D-pad */
+:focus,
+:focus-visible {
+  outline: 3px solid var(--tv-accent) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.25) !important;
+}
+
+/* Perfil bajo consumo de RAM (TV Box 1 GB – 2 GB) */
+*,
+*::before,
+*::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  backdrop-filter: none !important;
+}
+
+/* Cursor virtual para botones difíciles o pantalla de login */
+#vistabox-virtual-cursor {
+  display: none;
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(249, 115, 22, 0.92);
+  border: 2px solid #FFFFFF;
+  pointer-events: none;
+  z-index: 2147483647;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
