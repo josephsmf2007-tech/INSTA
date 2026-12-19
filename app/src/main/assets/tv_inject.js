@@ -77,7 +77,6 @@
       top: direction * delta,
       behavior: 'auto'
     });
-    // Respaldo para vistas de Reels que escuchan eventos de flecha
     try {
       window.dispatchEvent(new KeyboardEvent('keydown', {
         key: direction > 0 ? 'ArrowDown' : 'ArrowUp',
@@ -131,7 +130,58 @@
     }
   };
 
+  // Oculta Mensajes / Direct tanto en la barra lateral como en la burbuja flotante inferior derecha
+  function hideMessagesUI() {
+    var msgKeywords = ['mensajes', 'messages', 'direct', 'messenger', 'enviar mensaje', 'chats'];
+
+    function matchesMsg(text) {
+      if (!text) return false;
+      var t = String(text).toLowerCase();
+      for (var i = 0; i < msgKeywords.length; i++) {
+        if (t.indexOf(msgKeywords[i]) !== -1) return true;
+      }
+      return false;
+    }
+
+    // 1. Enlaces directos a /direct/
+    document.querySelectorAll('a[href*="/direct"]').forEach(function (a) {
+      var row = a.closest('div[role="listitem"], div[role="none"]') || a;
+      row.style.setProperty('display', 'none', 'important');
+    });
+
+    // 2. Botones e iconos por aria-label (español e inglés)
+    document.querySelectorAll('a, button, div[role="button"]').forEach(function (el) {
+      var aria = el.getAttribute('aria-label') || '';
+      var svg = el.querySelector('svg[aria-label]');
+      var svgAria = svg ? (svg.getAttribute('aria-label') || '') : '';
+      if (matchesMsg(aria) || matchesMsg(svgAria)) {
+        var rect = el.getBoundingClientRect();
+        if (rect.width < 260 && rect.height < 120) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+
+    // 3. Burbuja flotante inferior derecha de Mensajes (no toca flechas de Reels)
+    document.querySelectorAll('div[role="button"], button, a').forEach(function (el) {
+      var style = window.getComputedStyle(el);
+      var parent = el.parentElement;
+      var parentStyle = parent ? window.getComputedStyle(parent) : null;
+      var isFixed = style.position === 'fixed' || (parentStyle && parentStyle.position === 'fixed');
+      if (!isFixed) return;
+      var rect = el.getBoundingClientRect();
+      var nearBottomRight = (window.innerHeight - rect.bottom) < 110 && (window.innerWidth - rect.right) < 110;
+      var isBubbleSize = rect.width >= 36 && rect.width <= 96 && rect.height >= 36 && rect.height <= 96;
+      var hasText = (el.innerText || '').trim().length > 0;
+      if (nearBottomRight && isBubbleSize && !hasText && el.querySelector('svg')) {
+        (parentStyle && parentStyle.position === 'fixed' ? parent : el).style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  hideMessagesUI();
+
   // Limpieza periódica ligera cuando Instagram cambia de ruta (SPA)
+  var cleanupTimer = null;
   var observer = new MutationObserver(function () {
     document.querySelectorAll('div[role="dialog"] button').forEach(function (btn) {
       var label = (btn.innerText || '').toLowerCase();
@@ -139,6 +189,11 @@
         btn.click();
       }
     });
+    if (cleanupTimer) return;
+    cleanupTimer = setTimeout(function () {
+      cleanupTimer = null;
+      hideMessagesUI();
+    }, 250);
   });
 
   observer.observe(document.body, { childList: true, subtree: true });
