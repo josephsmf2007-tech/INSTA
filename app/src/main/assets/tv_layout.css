@@ -4,6 +4,10 @@
   --tv-accent: #F97316;
 }
 
+html {
+  font-size: 100% !important;
+}
+
 html, body {
   background-color: var(--tv-bg) !important;
   color: #F3F4F6 !important;
@@ -17,12 +21,30 @@ footer,
   display: none !important;
 }
 
+/* Ocultar Mensajes / Direct en barra lateral y burbuja flotante inferior derecha */
+a[href*="/direct"],
+a[href*="/direct/inbox"],
+div:has(> a[href*="/direct"]),
+div:has(> div > a[href*="/direct"]),
+[aria-label*="Mensajes" i],
+[aria-label*="Messages" i],
+[aria-label*="Direct" i],
+[aria-label*="Messenger" i],
+button:has(svg[aria-label*="Mensajes" i]),
+button:has(svg[aria-label*="Messages" i]),
+button:has(svg[aria-label*="Direct" i]),
+div[role="button"]:has(svg[aria-label*="Mensajes" i]),
+div[role="button"]:has(svg[aria-label*="Messages" i]),
+div[role="button"]:has(svg[aria-label*="Direct" i]) {
+  display: none !important;
+}
+
 /* Videos centrados y amplios para ver a 3 metros */
 video {
   max-height: 92vh !important;
   width: auto !important;
   margin: 0 auto !important;
-  border-radius: 10px !important;
+  border-radius: 12px !important;
   background: #000000 !important;
 }
 
@@ -31,7 +53,7 @@ video {
 :focus-visible {
   outline: 3px solid var(--tv-accent) !important;
   outline-offset: 3px !important;
-  box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.25) !important;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tv-accent) 28%, transparent) !important;
 }
 
 /* Perfil bajo consumo de RAM (TV Box 1 GB – 2 GB) */
@@ -50,7 +72,7 @@ video {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(249, 115, 22, 0.92);
+  background: #F97316;
   border: 2px solid #FFFFFF;
   pointer-events: none;
   z-index: 2147483647;
