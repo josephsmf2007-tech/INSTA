@@ -66,8 +66,12 @@ class MainActivity : ComponentActivity() {
                 val uri: Uri = request?.url ?: return false
                 val scheme = uri.scheme?.lowercase() ?: ""
                 val host = uri.host?.lowercase() ?: ""
-                // Evita que enlaces intent:// o instagram:// cierren o rompan la app en TV Box
+                val path = uri.path?.lowercase() ?: ""
                 if (scheme == "intent" || scheme == "instagram" || scheme == "fb") {
+                    return true
+                }
+                // Bloquea navegación a Mensajes / Direct
+                if (path.startsWith("/direct")) {
                     return true
                 }
                 if (host.contains("instagram.com") || host.contains("facebook.com") || host.contains("fbcdn.net")) {
@@ -124,7 +128,6 @@ class MainActivity : ComponentActivity() {
             return super.dispatchKeyEvent(event)
         }
 
-        // Si el usuario está escribiendo usuario/contraseña (login) o un comentario, no bloquear teclas
         if (inputFocused && event.keyCode != KeyEvent.KEYCODE_BACK && event.keyCode != KeyEvent.KEYCODE_MENU) {
             return super.dispatchKeyEvent(event)
         }
